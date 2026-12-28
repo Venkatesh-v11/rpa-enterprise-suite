@@ -21,3 +21,11 @@ For a failure, pass a status and a message:
 ## Notes
 - Use test data only. Do not point the bots at real company or customer systems.
 - The dashboard is a snapshot. Run the script again to refresh it.
+## Quick start with sample data
+The real database and local config are not included in this repo.
+
+    copy Config\config.example.json Config\config.json
+    python Scripts\make_sample_db.py
+    python Scripts\export_dashboard.py
+
+`make_sample_db.py` refuses to overwrite an existing database.
