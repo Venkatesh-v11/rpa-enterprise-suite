@@ -29,3 +29,6 @@ The real database and local config are not included in this repo.
     python Scripts\export_dashboard.py
 
 `make_sample_db.py` refuses to overwrite an existing database.
+
+## Dashboard preview
+![Dashboard](Docs/dashboard.png)
