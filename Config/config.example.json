@@ -1,0 +1,75 @@
+{
+  "project": "Enterprise RPA Automation Suite",
+  "root_dir": "C:\\RPA_Enterprise_Suite",
+  "database": {"path": "Database/rpa_master.db"},
+  "paths": {
+    "config": "Config/config.json",
+    "input_dir": "Data/Input",
+    "output_dir": "Data/Output",
+    "screenshot_dir": "Screenshots",
+    "log_dir": "Logs",
+    "bank_csv": "Data/Input/bank.csv",
+    "ledger_xlsx": "Data/Input/ledger.xlsx",
+    "qa_cases_xlsx": "Data/Input/qa_test_cases.xlsx",
+    "reconciliation_output": "Data/Output/reconciliation_report.xlsx",
+    "audit_pdf": "Data/Output/audit_summary.pdf"
+  },
+  "urls": {
+    "books_home": "https://books.toscrape.com/",
+    "mock_tracking_page": "file:///C:/RPA_Enterprise_Suite/MockWeb/tracking_status.html",
+    "saucedemo": "https://www.saucedemo.com/"
+  },
+  "business_rules": {
+    "price_drop_alert_pct": 15.0,
+    "amount_tolerance": 0.01,
+    "delay_alert_enabled": true
+  },
+  "email": {
+    "sender": "rpa.bot@example.com",
+    "ops_recipient": "ops@example.com",
+    "delay_recipient": "logistics@example.com"
+  },
+  "retry": {"max_attempts": 3, "delay_seconds": [5, 10]},
+  "projects": [
+    {
+      "id": "P01",
+      "icon": "🛰️",
+      "title": "Self-Healing Scraper",
+      "desc": "Scrapes product prices and auto-recovers broken CSS selectors.",
+      "metrics": [
+        {"key": "prices_tracked", "label": "Targets"},
+        {"key": "heals_total", "label": "Heals"}
+      ]
+    },
+    {
+      "id": "P06",
+      "icon": "⚖️",
+      "title": "Ledger Reconciliation",
+      "desc": "Compares bank feed to internal ledger and surfaces mismatches.",
+      "metrics": [
+        {"key": "logs_p06", "label": "Runs"},
+        {"key": "amount_tolerance", "label": "Tolerance"}
+      ]
+    },
+    {
+      "id": "P11",
+      "icon": "📦",
+      "title": "Logistics Tracker",
+      "desc": "Tracks shipments and flags delivery delays automatically.",
+      "metrics": [
+        {"key": "shipments_total", "label": "Shipments"},
+        {"key": "shipments_delayed", "label": "Delayed"}
+      ]
+    },
+    {
+      "id": "P16",
+      "icon": "🧪",
+      "title": "Regression Tester",
+      "desc": "Runs automated UI tests against SauceDemo and records results.",
+      "metrics": [
+        {"key": "qa_total", "label": "Cases"},
+        {"key": "qa_pass", "label": "Passing"}
+      ]
+    }
+  ]
+}

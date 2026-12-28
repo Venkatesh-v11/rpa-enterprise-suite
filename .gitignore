@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Data and generated output (may contain real or test business data)
+Database/
+Dashboard/index.html
+*.db
+*.sqlite
+
+# Real config (use config.example.json instead)
+Config/config.json
+
+# Logs, environments, and secrets
+*.log
+.venv/
+venv/
+.env
+Data/
