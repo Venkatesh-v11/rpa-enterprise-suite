@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS-01 | Venkatesham Tenugu</title>
+<meta name="description" content="Interactive 3D portfolio of Venkatesham Tenugu: automation, Python, data, web, Java, and SQL.">
+<style>
+:root{--a:#38bdf8;--b:#a78bfa;--c:#34d399;--dim:#8f9bb3;--text:#e8ecf4;--line:rgba(255,255,255,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#05070d;color:var(--text);font-family:system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+.spacer{height:800vh}
+#boot{position:fixed;inset:0;background:#05070d;z-index:50;display:flex;align-items:center;justify-content:center;transition:opacity .8s}
+#boot.done{opacity:0;pointer-events:none}
+#boot pre{font:15px/1.8 Consolas,"Courier New",monospace;color:var(--c);white-space:pre-wrap}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 4vw;background:linear-gradient(rgba(5,7,13,.85),transparent)}
+.logo{font-weight:800;letter-spacing:.12em;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ctl{display:flex;gap:8px}
+.pill{background:rgba(8,12,22,.7);color:var(--text);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:12px;cursor:pointer;backdrop-filter:blur(8px)}
+.pill:hover{border-color:var(--a);color:var(--a)}
+#nav{position:fixed;right:3vw;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#nav button{background:rgba(8,12,22,.6);color:var(--dim);border:1px solid var(--line);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px;backdrop-filter:blur(8px)}
+#nav button:hover{color:var(--a);border-color:var(--a)}
+#nav button.on{color:#06101c;background:linear-gradient(90deg,var(--a),var(--b));border-color:transparent}
+#hud{position:fixed;left:4vw;top:50%;transform:translateY(-50%);width:min(540px,90vw);z-index:10;max-height:80vh;overflow-y:auto}
+.room{display:none;background:rgba(8,12,22,.74);border:1px solid var(--line);border-radius:20px;padding:26px;backdrop-filter:blur(12px)}
+.room.on{display:block;animation:rin .6s ease}
+@keyframes rin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.k{color:var(--c);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.room h2{font-size:1.8rem;margin:6px 0 4px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.room p,.room li{color:var(--dim);font-size:15px;margin-top:8px;line-height:1.6}
+.room ul{margin-left:18px}
+.room strong{color:var(--text)}
+.room a{color:var(--a)}
+.hint{font-size:13px;color:var(--c)!important;margin-top:16px!important}
+#bladeInfo{color:var(--a)!important;font-weight:600;min-height:1.5em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(56,189,248,.35);color:var(--a);background:rgba(56,189,248,.08)}
+.tag.p{color:var(--b);border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08)}
+.tag.g{color:var(--c);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--a);color:var(--a);font-size:14px;font-weight:600}
+.btn.solid{background:linear-gradient(90deg,var(--a),var(--b));color:#06101c;border-color:transparent}
+.btn:hover{text-decoration:none}
+#cform{display:grid;gap:8px;margin-top:14px}
+#cform input,#cform textarea{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
+#cform textarea{min-height:90px;resize:vertical}
+#cform input:focus,#cform textarea:focus{outline:none;border-color:var(--a)}
+#cform button{background:var(--a);color:#06101c;border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}
+
+body.flat{overflow:auto}
+body.flat #stage,body.flat .spacer,body.flat #nav,body.flat #boot{display:none}
+body.flat #hud{position:relative;left:auto;top:auto;transform:none;width:min(760px,92vw);max-height:none;overflow:visible;margin:110px auto 60px}
+body.flat .room{display:block;margin-bottom:22px}
+
+@media(max-width:760px){
+  #nav{display:none}
+  #hud{left:3vw;width:94vw;top:auto;bottom:12px;transform:none;max-height:52vh}
+}
+</style>
+</head>
+<body>
+<div id="boot"><pre id="bootText"></pre></div>
+<canvas id="stage"></canvas>
+<div class="spacer"></div>
+
+<header>
+  <div class="logo">NEXUS-01 / VT</div>
+  <div class="ctl">
+    <button class="pill" id="soundBtn">Sound: Off</button>
+    <button class="pill" id="flatBtn">2D Fast View</button>
+  </div>
+</header>
+
+<nav id="nav">
+  <button>Airlock</button>
+  <button>Skills</button>
+  <button>Projects</button>
+  <button>Automation</button>
+  <button>Certifications</button>
+  <button>Contact</button>
+</nav>
+
+<main id="hud">
+  <section class="room">
+    <div class="k">Room 1 of 6 | Airlock</div>
+    <h2>Venkatesham Tenugu</h2>
+    <p>B.Tech in Information Technology, MLR Institute of Technology and Management, Hyderabad. 2024 to 2027, CGPA 7.64.</p>
+    <p><strong>AI/ML Intern, AiSPRY (360DigiTMG), Hyderabad</strong><br>August 2025 to March 2026. Python and SQL analysis of healthcare data, feature engineering, and Power BI dashboards.</p>
+    <p>Diploma in Electrical and Electronics Engineering, Ratnapuri Institute of Technology (2021 to 2024).</p>
+    <p class="hint">Scroll to walk the corridor. The blast doors open as you move.</p>
+  </section>
+
+  <section class="room">
+    <div class="k">Room 2 of 6 | Server Corridor</div>
+    <h2>Skills</h2>
+    <p>Six skill racks line the corridor. Hover a blade to slide it out.</p>
+    <p id="bladeInfo">Hover a blade to see its skill group.</p>
+    <ul>
+      <li><strong>Automation and RPA:</strong> Power Automate (in progress), process automation, logging and error handling</li>
+      <li><strong>Python and Data:</strong> Python, pandas, machine learning workflow, Power BI</li>
+      <li><strong>Databases:</strong> ANSI SQL, MySQL, joins, sub-queries, views, indexes</li>
+      <li><strong>Web UI:</strong> HTML5, CSS3, responsive design, JavaScript DOM and events</li>
+      <li><strong>Java and DSA:</strong> Core Java, OOP, Collections, Java 8 lambdas and Streams</li>
+      <li><strong>Tools:</strong> Git and GitHub, generative AI basics</li>
+    </ul>
+  </section>
+
+  <section class="room">
+    <div class="k">Room 3 of 6 | Logic Core</div>
+    <h2>Projects</h2>
+    <p><strong>ClaimGuard RPA Sentinel.</strong> Healthcare claims rules engine with a SQLite audit log and 5 passing unit tests. It auto-settles claims under $500 only when all fields are valid, and escalates the rest for human review. OCR self-healing and Power Automate orchestration are in progress.</p>
+    <p><strong>RPA Operations Console.</strong> Python and SQLite dashboard for bot runs, with a logging bridge for Power Automate flows, unit tests, and escaped output.</p>
+    <p><strong>Garbha Analytics: IVF Outcome Prediction</strong> (Jan to Apr 2026). Python, machine learning, and Power BI.</p>
+    <p><strong>Medical Inventory Optimization System</strong> (Aug to Dec 2025). Python, SQL ETL, and demand forecasting.</p>
+    <div class="btns">
+      <a class="btn solid" href="https://github.com/Venkatesh-v11/rpa-enterprise-suite" target="_blank" rel="noopener">RPA Console code</a>
+    </div>
+  </section>
+
+  <section class="room">
+    <div class="k">Room 4 of 6 | Robotic Bay</div>
+    <h2>Automation</h2>
+    <p>The arm here is a demo animation (forward kinematics), not a live bot. It shows the style of process automation I am building.</p>
+    <ul>
+      <li><strong>Verified:</strong> ClaimGuard rules engine and audit log; RPA Console logging bridge</li>
+      <li><strong>In progress:</strong> OCR self-healing click on the test portal</li>
+      <li><strong>In progress:</strong> Power Automate Desktop flow, exported to the repo once built</li>
+    </ul>
+    <div class="tags"><span class="tag p">RPA design</span><span class="tag p">Exception handling</span><span class="tag p">Audit logging</span><span class="tag g">pytest</span></div>
+  </section>
+
+  <section class="room">
+    <div class="k">Room 5 of 6 | Crystal Archive</div>
+    <h2>Certifications</h2>
+    <ul>
+      <li>SAP Certified Back-End Developer, ABAP Cloud (September 2026)</li>
+      <li>Pearson MePro Level 10, CEFR C2 (March 2026)</li>
+      <li>Data Structures and Algorithms, Internshala (April 2026)</li>
+      <li>Java (Basic), HackerRank (November 2026)</li>
+    </ul>
+    <p class="hint">Languages: English (Professional, CEFR C2), Telugu (Native), Hindi (Basic).</p>
+  </section>
+
+  <section class="room">
+    <div class="k">Room 6 of 6 | Comms Desk</div>
+    <h2>Contact</h2>
+    <p>Open to roles in automation, software engineering, data analysis, and web development.</p>
+    <div class="btns">
+      <a class="btn solid" href="mailto:ttenuguvenkatesh@gmail.com">Email</a>
+      <a class="btn" href="https://www.linkedin.com/in/venkatesham-tenugu-403602253/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/Venkatesh-v11" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="btns">
+      <a class="btn" href="https://leetcode.com/u/venkat_045/" target="_blank" rel="noopener">LeetCode</a>
+      <a class="btn" href="https://www.geeksforgeeks.org/profile/247y5aipb0?tab=activity" target="_blank" rel="noopener">GeeksforGeeks</a>
+      <a class="btn" href="https://www.codechef.com/users/venkat_111" target="_blank" rel="noopener">CodeChef</a>
+    </div>
+    <form id="cform">
+      <input id="cname" placeholder="Your name" required>
+      <textarea id="cmsg" placeholder="Role, project, or question" required></textarea>
+      <button type="submit">Send via email</button>
+    </form>
+  </section>
+</main>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const hasWebGL2 = !!document.createElement('canvas').getContext('webgl2');
+const lite = !hasWebGL2 || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2 || innerWidth < 640;
+let mxN = 0, myN = 0;
+let audio = null;
+
+/* ---------- Boot sequence ---------- */
+const bootEl = $('bootText');
+const bootLines = ['[OK] MOUNTING KERNEL...', '[OK] LOADING SHADERS...', '[OK] BUILDING CAMERA TRACK (CATMULL-ROM)...', '[OK] ARMING SERVER RACKS...', '[OK] SYSTEM READY'];
+const bootStart = performance.now();
+let bi = 0;
+const bootTimer = setInterval(() => {
+  if (bi < bootLines.length) bootEl.textContent += bootLines[bi++] + '\n';
+  else clearInterval(bootTimer);
+}, 260);
+function finishBoot() {
+  const wait = Math.max(0, 2200 - (performance.now() - bootStart));
+  setTimeout(() => $('boot').classList.add('done'), wait);
+}
+
+/* ---------- Flat (2D) view ---------- */
+function setFlat(on) {
+  document.body.classList.toggle('flat', on);
+  $('flatBtn').textContent = on ? '3D View' : '2D Fast View';
+}
+$('flatBtn').onclick = () => setFlat(!document.body.classList.contains('flat'));
+
+/* ---------- Sound (spatial, starts only on click) ---------- */
+function makeHum(ctx, freq, type, gain, x, y, z) {
+  const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq;
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+  const g = ctx.createGain(); g.gain.value = gain;
+  const p = ctx.createPanner();
+  p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 3; p.rolloffFactor = 1.2;
+  p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z;
+  o.connect(f); f.connect(g); g.connect(p); p.connect(ctx.destination);
+  o.start();
+  return p;
+}
+$('soundBtn').onclick = () => {
+  if (!audio) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    audio = { ctx };
+    makeHum(ctx, 110, 'sawtooth', 0.012, -10, 2, -40);  // server fans, left side, Room 2
+    makeHum(ctx, 72, 'triangle', 0.02, 10, 2, -120);    // robot arm, right side, Room 4
+    $('soundBtn').textContent = 'Sound: On';
+  } else if (audio.ctx.state === 'running') {
+    audio.ctx.suspend(); $('soundBtn').textContent = 'Sound: Off';
+  } else {
+    audio.ctx.resume(); $('soundBtn').textContent = 'Sound: On';
+  }
+};
+
+/* ---------- Comms form (mailto, no backend) ---------- */
+$('cform').onsubmit = e => {
+  e.preventDefault();
+  const n = $('cname').value.trim(), m = $('cmsg').value.trim();
+  location.href = 'mailto:ttenuguvenkatesh@gmail.com?subject=' + encodeURIComponent('Portfolio contact from ' + n) +
+    '&body=' + encodeURIComponent(m + '\n\n- ' + n);
+};
+
+window.addEventListener('pointermove', e => {
+  mxN = e.clientX / innerWidth * 2 - 1;
+  myN = -(e.clientY / innerHeight * 2 - 1);
+});
+
+/* ---------- Room panels and nav (shared by 2D and 3D) ---------- */
+const roomEls = [...document.querySelectorAll('.room')];
+const navBtns = [...document.querySelectorAll('#nav button')];
+let activeRoom = -1;
+function setRoom(i) {
+  if (i === activeRoom) return;
+  activeRoom = i;
+  roomEls.forEach((el, k) => el.classList.toggle('on', k === i));
+  navBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+}
+roomEls[0].classList.add('on');
+navBtns[0].classList.add('on');
+
+/* ---------- 3D scene ---------- */
+async function init() {
+  const THREE = await import('three');
+  const { EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js');
+  const { RenderPass } = await import('three/addons/postprocessing/RenderPass.js');
+  const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
+  const { OutputPass } = await import('three/addons/postprocessing/OutputPass.js');
+  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+
+  const canvas = $('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio, 1.75));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  const BG = 0x05070d;
+  scene.background = new THREE.Color(BG);
+  scene.fog = new THREE.FogExp2(BG, 0.03);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 400);
+
+  /* Track: a Catmull-Rom spline through all six rooms */
+  const ROOMS = 6, GAP = 40;
+  const ROOM_Z = i => -i * GAP;
+  const pts = [new THREE.Vector3(0, 1.7, 8)];
+  for (let i = 0; i < ROOMS; i++) {
+    pts.push(new THREE.Vector3(Math.sin(i * 1.3) * 1.6, 1.7, ROOM_Z(i)));
+    if (i < ROOMS - 1) pts.push(new THREE.Vector3(Math.sin(i * 1.3 + 0.7) * 1.2, 1.7, ROOM_Z(i) - GAP / 2));
+  }
+  pts.push(new THREE.Vector3(0, 1.7, ROOM_Z(ROOMS - 1) + 6));
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+
+  // Where each room sits along the scroll (0 to 1)
+  const roomT = [];
+  for (let i = 0; i < ROOMS; i++) {
+    let best = 0, bd = 1e9;
+    for (let s = 0; s <= 2000; s++) {
+      const t = s / 2000, d = Math.abs(curve.getPointAt(t).z - ROOM_Z(i));
+      if (d < bd) { bd = d; best = t; }
+    }
+    roomT.push(best);
+  }
+
+  /* Lights */
+  scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x080a10, 0.25));
+  const roomColors = [0x38bdf8, 0x38bdf8, 0xa78bfa, 0xf59e0b, 0x34d399, 0x38bdf8];
+  for (let i = 0; i < ROOMS; i++) {
+    const l = new THREE.PointLight(roomColors[i], 30, 35, 1.6);
+    l.position.set(0, 5, ROOM_Z(i));
+    scene.add(l);
+  }
+
+  /* Corridor: floor, walls, instanced ceiling ribs */
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 260),
+    new THREE.MeshStandardMaterial({ color: 0x0b1020, roughness: 0.55, metalness: 0.45, envMapIntensity: 0.4 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.z = -100; scene.add(floor);
+  const grid = new THREE.GridHelper(260, 130, 0x1e3a5f, 0x0f1c30);
+  grid.position.set(0, 0.01, -100); scene.add(grid);
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x101a2e, roughness: 0.7, metalness: 0.2, envMapIntensity: 0.3 });
+  for (const x of [-12, 12]) {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(0.4, 10, 260), wallMat);
+    w.position.set(x, 5, -100); scene.add(w);
+  }
+
+  const m4 = new THREE.Matrix4();
+  const RIBS = 66;
+  const ribs = new THREE.InstancedMesh(new THREE.BoxGeometry(24, 0.4, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x162238, roughness: 0.6, metalness: 0.5, envMapIntensity: 0.3 }), RIBS);
+  for (let k = 0; k < RIBS; k++) { m4.makeTranslation(0, 10, 4 - k * 4); ribs.setMatrixAt(k, m4); }
+  scene.add(ribs);
+
+  /* Room 1: airlock blast doors */
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0x1c2a40, roughness: 0.35, metalness: 0.85, envMapIntensity: 0.8 });
+  const doorL = new THREE.Mesh(new THREE.BoxGeometry(5.5, 8, 0.6), doorMat);
+  doorL.position.set(-2.9, 4, ROOM_Z(0) - 4);
+  const doorR = new THREE.Mesh(new THREE.BoxGeometry(5.5, 8, 0.6), doorMat);
+  doorR.position.set(2.9, 4, ROOM_Z(0) - 4);
+  scene.add(doorL, doorR);
+
+  /* Room 2: server racks with instanced LEDs and hover blades */
+  const LED_ROWS = lite ? 5 : 10, LED_COLS = 20, LED_N = 2 * LED_ROWS * LED_COLS;
+  const leds = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, 0.12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }), LED_N);
+  const ledPhase = new Float32Array(LED_N), ledColor = [];
+  let n = 0;
+  for (const s of [-1, 1]) for (let r = 0; r < LED_ROWS; r++) for (let c = 0; c < LED_COLS; c++) {
+    m4.makeTranslation(s * 11.6, 1 + r * 0.8, ROOM_Z(1) + 8 - c * 1.2);
+    leds.setMatrixAt(n, m4);
+    ledPhase[n] = Math.random() * Math.PI * 2;
+    ledColor.push(Math.random() < 0.7 ? 0x38bdf8 : 0xf59e0b);
+    n++;
+  }
+  scene.add(leds);
+  const tmpC = new THREE.Color();
+
+  const groups = ['Automation and RPA', 'Python and Data', 'Databases', 'Web UI', 'Java and DSA', 'Tools'];
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0x1b2740, roughness: 0.3, metalness: 0.8, envMapIntensity: 0.7 });
+  const blades = [];
+  for (let i = 0; i < 6; i++) {
+    const side = i < 3 ? -1 : 1, row = i % 3;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.7, 1.6), bladeMat);
+    b.position.set(side * 5, 1.2 + row * 1.6, ROOM_Z(1));
+    b.userData = { base: side * 5, side, off: 0, label: groups[i] };
+    scene.add(b); blades.push(b);
+  }
+
+  /* Room 3: glass rings and core */
+  const Z2 = ROOM_Z(2);
+  const glassMat = lite
+    ? new THREE.MeshStandardMaterial({ color: 0x9fd8ff, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.55, envMapIntensity: 1 })
+    : new THREE.MeshPhysicalMaterial({ color: 0xbfe9ff, roughness: 0.08, metalness: 0, transmission: 0.9, ior: 1.5, thickness: 0.5, envMapIntensity: 1.2 });
+  const rings = [];
+  for (let i = 0; i < 3; i++) {
+    const r = new THREE.Mesh(new THREE.TorusGeometry(2.6 - i * 0.45, 0.09, 32, 160), glassMat);
+    r.position.set(0, 3.2, Z2); scene.add(r); rings.push(r);
+  }
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9, 1), glassMat);
+  core.position.set(0, 3.2, Z2); scene.add(core);
+
+  /* Room 4: six-axis arm (forward kinematics demo) and conveyor */
+  const Z3 = ROOM_Z(3);
+  const armMat = new THREE.MeshStandardMaterial({ color: 0xc9d3e3, roughness: 0.35, metalness: 0.85, envMapIntensity: 0.8 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1, 0.6, 32), armMat);
+  base.position.set(0, 0.3, Z3); scene.add(base);
+  const linkLens = [1.6, 2.2, 1.8, 0.8, 0.6];
+  const joints = [];
+  let cur = new THREE.Group(); cur.position.set(0, 0.6, Z3); scene.add(cur);
+  for (let i = 0; i < 6; i++) {
+    const joint = new THREE.Group(); cur.add(joint); joints.push(joint);
+    if (i < 5) {
+      const L = linkLens[i];
+      const link = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, L, 20), armMat);
+      link.position.y = L / 2; joint.add(link);
+      const tip = new THREE.Group(); tip.position.y = L; joint.add(tip); cur = tip;
+    } else {
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.5), armMat);
+      grip.position.y = 0.2; joint.add(grip);
+    }
+  }
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(9, 0.3, 1.4), new THREE.MeshStandardMaterial({ color: 0x151d2e, roughness: 0.8 }));
+  belt.position.set(0, 0.15, Z3 + 4); scene.add(belt);
+  const crateMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5, metalness: 0.2, emissive: 0x2a1400, envMapIntensity: 0.5 });
+  const crates = [];
+  for (let i = 0; i < 3; i++) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.7), crateMat);
+    c.position.set(0, 0.45, Z3 + 4); scene.add(c); crates.push(c);
+  }
+
+  /* Room 5: Fresnel crystals (custom GLSL) */
+  const crystalVS = `
+    varying vec3 vN; varying vec3 vV;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vN = normalize(normalMatrix * normal);
+      vV = normalize(-mv.xyz);
+      gl_Position = projectionMatrix * mv;
+    }`;
+  const crystalFS = `
+    uniform vec3 uColor; uniform float uTime;
+    varying vec3 vN; varying vec3 vV;
+    void main(){
+      float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.5);
+      float pulse = 0.85 + 0.15 * sin(uTime * 2.0);
+      vec3 col = uColor * (0.06 + f * 1.6) * pulse;
+      gl_FragColor = vec4(col, clamp(0.25 + f, 0.0, 1.0));
+    }`;
+  const crystalColors = [0x38bdf8, 0xf59e0b, 0x34d399, 0xa78bfa];
+  const crystals = [];
+  crystalColors.forEach((hex, i) => {
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: crystalVS, fragmentShader: crystalFS,
+      uniforms: { uColor: { value: new THREE.Color(hex) }, uTime: { value: 0 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 2.2, 6), mat);
+    mesh.position.set(-4.5 + i * 3, 2.6, ROOM_Z(4));
+    scene.add(mesh); crystals.push({ mesh, mat });
+  });
+
+  /* Room 6: comms monitor with a typing terminal */
+  const Z5 = ROOM_Z(5) - 3;
+  const monitor = new THREE.Mesh(new THREE.BoxGeometry(7.4, 4.4, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.4, metalness: 0.6 }));
+  monitor.position.set(0, 3, Z5 - 0.1); scene.add(monitor);
+  const cnv = document.createElement('canvas'); cnv.width = 1024; cnv.height = 600;
+  const cctx = cnv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cnv); tex.colorSpace = THREE.SRGBColorSpace;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.8), new THREE.MeshBasicMaterial({ map: tex }));
+  screen.position.set(0, 3, Z5 + 0.1); scene.add(screen);
+  const termLines = [
+    '> whoami', 'Venkatesham Tenugu',
+    '> focus', 'Automation | Python and data | Web | Java and SQL',
+    '> email', 'ttenuguvenkatesh@gmail.com',
+    '> github', 'github.com/Venkatesh-v11',
+    '> status', 'Open to roles in automation, software, data, and web'
+  ];
+  const termText = termLines.join('\n'), TL = termText.length;
+  let lastTyped = -1;
+  function drawTerm(t) {
+    const typed = Math.min(TL, Math.floor((t * 38) % (TL + 90)));
+    if (typed === lastTyped) return;
+    lastTyped = typed;
+    cctx.fillStyle = '#050b16'; cctx.fillRect(0, 0, 1024, 600);
+    cctx.font = '28px Consolas, "Courier New", monospace';
+    termText.slice(0, typed).split('\n').forEach((ln, i) => {
+      cctx.fillStyle = ln.startsWith('>') ? '#38bdf8' : '#34d399';
+      cctx.fillText(ln, 40, 80 + i * 50);
+    });
+    tex.needsUpdate = true;
+  }
+
+  /* Post-processing (skipped in Lite mode) */
+  let composer = null;
+  if (!lite) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.45, 0.82));
+    composer.addPass(new OutputPass());
+  }
+
+  /* Hover raycast for blades */
+  const ray = new THREE.Raycaster();
+  const mouseV = new THREE.Vector2(9, 9);
+  const fwd = new THREE.Vector3();
+  let hoveredLabel = '';
+
+  /* Room buttons scroll to their room */
+  navBtns.forEach((b, k) => b.onclick = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollTo({ top: roomT[k] * max, behavior: 'smooth' });
+  });
+
+  /* Resize */
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    if (composer) composer.setSize(innerWidth, innerHeight);
+  });
+
+  /* Main loop */
+  const clock = new THREE.Clock();
+  let smooth = 0, px = 0, py = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    if (document.body.classList.contains('flat')) return;
+    const t = clock.getElapsedTime();
+
+    // Scroll to camera progress, eased
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const target = max > 0 ? scrollY / max : 0;
+    smooth += (target - smooth) * (lite ? 0.2 : 0.08);
+    const p = THREE.MathUtils.clamp(smooth, 0, 1);
+
+    // Camera rides the spline, with a small mouse parallax
+    px += (mxN * 0.5 - px) * 0.05;
+    py += (myN * 0.3 - py) * 0.05;
+    const pos = curve.getPointAt(p);
+    const look = curve.getPointAt(Math.min(1, p + 0.012));
+    camera.position.set(pos.x + px, pos.y + py, pos.z);
+    camera.lookAt(look);
+
+    // Active room panel
+    let best = 0, bd = 1e9;
+    roomT.forEach((rt, i) => { const d = Math.abs(p - rt); if (d < bd) { bd = d; best = i; } });
+    setRoom(best);
+
+    // Blast doors open and fog thins as you move away from the airlock
+    const open = THREE.MathUtils.clamp(p / Math.max(roomT[1] * 0.6, 1e-4), 0, 1);
+    doorL.position.x = -2.9 - open * 5.6;
+    doorR.position.x = 2.9 + open * 5.6;
+    scene.fog.density = 0.03 + (1 - open) * 0.05;
+
+    // Rings and core
+    rings[0].rotation.set(t * 0.4, t * 0.2, 0);
+    rings[1].rotation.set(0, t * 0.5, t * 0.25);
+    rings[2].rotation.set(t * 0.3, 0, t * 0.6);
+    core.rotation.y = t * 0.3;
+
+    // Robot arm (demo motion) and conveyor crates
+    joints[0].rotation.y = Math.sin(t * 0.5) * 0.9;
+    joints[1].rotation.z = 0.4 + Math.sin(t * 0.8) * 0.35;
+    joints[2].rotation.z = -0.5 + Math.sin(t * 0.9 + 1) * 0.4;
+    joints[3].rotation.y = Math.sin(t * 0.6 + 2) * 1.1;
+    joints[4].rotation.z = Math.sin(t * 1.1) * 0.4;
+    joints[5].rotation.x = t * 1.2;
+    crates.forEach((c, i) => { c.position.x = ((t * 0.8 + i * 2.6) % 8) - 4; });
+
+    // Crystals
+    crystals.forEach((c, i) => { c.mesh.rotation.y = t * (0.2 + i * 0.05); c.mat.uniforms.uTime.value = t; });
+
+    // LEDs (instanced colour flicker)
+    for (let i = 0; i < LED_N; i++) {
+      const k = 0.5 + 0.5 * Math.sin(t * 3 + ledPhase[i]);
+      tmpC.setHex(ledColor[i]).multiplyScalar(0.25 + 0.75 * k);
+      leds.setColorAt(i, tmpC);
+    }
+    leds.instanceColor.needsUpdate = true;
+
+    // Blade hover: slide out under the pointer
+    ray.setFromCamera(mouseV.set(mxN, myN), camera);
+    const hit = ray.intersectObjects(blades, false)[0];
+    const hovered = hit ? hit.object : null;
+    blades.forEach(b => {
+      const tgt = b === hovered ? 0.9 * b.userData.side : 0;
+      b.userData.off += (tgt - b.userData.off) * 0.12;
+      b.position.x = b.userData.base + b.userData.off;
+    });
+    if (hovered && hovered.userData.label !== hoveredLabel) {
+      hoveredLabel = hovered.userData.label;
+      $('bladeInfo').textContent = 'Skill group: ' + hoveredLabel;
+    }
+
+    // Terminal
+    drawTerm(t);
+
+    // Spatial audio listener follows the camera
+    if (audio && audio.ctx.state === 'running') {
+      camera.getWorldDirection(fwd);
+      const L = audio.ctx.listener;
+      L.setPosition(camera.position.x, camera.position.y, camera.position.z);
+      L.setOrientation(fwd.x, fwd.y, fwd.z, 0, 1, 0);
+    }
+
+    if (composer) composer.render(); else renderer.render(scene, camera);
+  }
+  drawTerm(0);
+  frame();
+}
+
+/* ---------- Start ---------- */
+if (!hasWebGL2) {
+  bootEl.textContent += '[!] WebGL2 not available. Opening the 2D view.\n';
+  setFlat(true);
+  finishBoot();
+} else {
+  bootEl.textContent += lite ? '[OK] LITE MODE: reduced effects for this device\n' : '';
+  init()
+    .catch(err => {
+      bootEl.textContent += '[!] 3D failed to load (' + err.message + '). Opening the 2D view.\n';
+      setFlat(true);
+    })
+    .finally(finishBoot);
+}
+</script>
+</body>
+</html>
