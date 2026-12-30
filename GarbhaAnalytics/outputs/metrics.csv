@@ -1,0 +1,14 @@
+metric,value
+accuracy,0.7075
+precision,0.7365
+recall,0.8226
+roc_auc,0.7876
+tp,204
+tn,79
+fp,73
+fn,44
+cv_fold_1_auc,0.7551
+cv_fold_2_auc,0.7795
+cv_fold_3_auc,0.7655
+cv_fold_4_auc,0.7294
+cv_fold_5_auc,0.7104

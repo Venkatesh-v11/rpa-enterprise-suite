@@ -1,9 +1,11 @@
 package garbha;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
-/** Accuracy, precision, recall, and ROC AUC for a trained model. */
+/** Accuracy, precision, recall, ROC AUC, and k-fold cross-validation. */
 public final class Evaluation {
 
     private Evaluation() {
@@ -50,5 +52,25 @@ public final class Evaluation {
             }
         }
         return wins / ((double) positives.size() * negatives.size());
+    }
+
+    /** Test-fold ROC AUC for each of k folds. Each case is tested exactly once. */
+    public static double[] kFoldAuc(List<Case> data, int k, long seed, double lr, int epochs, double l2) {
+        if (k < 2 || k > data.size()) throw new IllegalArgumentException("k must be between 2 and the number of cases");
+        List<Case> shuffled = new ArrayList<>(data);
+        Collections.shuffle(shuffled, new Random(seed));
+        double[] out = new double[k];
+        for (int f = 0; f < k; f++) {
+            List<Case> train = new ArrayList<>();
+            List<Case> test = new ArrayList<>();
+            for (int i = 0; i < shuffled.size(); i++) {
+                if (i % k == f) test.add(shuffled.get(i));
+                else train.add(shuffled.get(i));
+            }
+            IvfOutcomeModel model = new IvfOutcomeModel(lr, epochs, l2);
+            model.train(train);
+            out[f] = auc(model, test);
+        }
+        return out;
     }
 }
